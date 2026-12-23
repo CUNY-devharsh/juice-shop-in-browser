@@ -1,0 +1,6 @@
+#!/bin/sh
+# Docker leaves /etc/hostname and /etc/hosts empty in an exported image.
+echo juice-shop > /etc/hostname
+hostname juice-shop
+cp /etc/hosts.lab /etc/hosts
+exit 0

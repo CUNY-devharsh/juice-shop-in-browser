@@ -1,0 +1,22 @@
+[Unit]
+Description=OWASP Juice Shop, the practice web shop of this machine (port 3000)
+After=local-fs.target lab-setup.service
+
+[Service]
+User=juice
+WorkingDirectory=/opt/juice-shop
+Environment=PORT=3000
+# --jitless: Node.js runs the shop in its interpreter and compiles nothing to machine code.
+# On a real processor that is slower. Inside the emulator it is the faster way by far: the
+# emulator translates the machine code it runs, and code that a program keeps writing anew
+# has to be translated again and again. Measured in this machine (December 2026): the shop
+# answers 203 s after its start instead of 377 s, its slowest pages need a third to a
+# quarter of the time, and Node.js uses 117 MB of memory instead of about 200 MB.
+ExecStart=/opt/node/bin/node --jitless build/app
+Restart=on-failure
+RestartSec=5
+StandardOutput=append:/var/log/juice-shop.log
+StandardError=append:/var/log/juice-shop.log
+
+[Install]
+WantedBy=multi-user.target
