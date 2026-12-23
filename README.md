@@ -73,6 +73,7 @@ On December 23, 2026 (UTC), the first published build (image `b3dfe0e16245d576`,
 | Memory of the tab, on a local build | 730 to 790 MB more than an empty browser |
 | `tools/test/site.test.mjs` against the published site in Edge 159, Firefox and WebKit (the engine of Safari, in its build for Linux) | 20 of 20 in each. The products were listed after 19 seconds in Edge, 6 seconds in Firefox and 7 seconds in WebKit |
 | With one page for a translated block (`smallBlocks()` in `docs/vm.js`, changed after the first build), on a local copy of the site in Chrome 159 | 20 of 20, twice. The page of the shop was there after 5 seconds and the products after 8 and 9 seconds, where they had needed 15 to 17 |
+| The same against the published site, after the workflow had built it again (second run, 9 minutes 26 seconds), in Chrome 159 | 20 of 20. The machine ran 3.4 seconds after the page opened and was on the network after 11 seconds. The products were listed after 9 seconds |
 | Safari itself on a Mac or a phone | Not tested |
 
 Why Chrome and Edge were slower than Firefox and WebKit: the emulator translates the machine's code into WebAssembly, by default three pages of memory in one block, and Chrome and Edge run a new block slowly until they have optimized it. The page now asks the emulator for one page in a block. `?blocks=3` at the end of the address gives the old size.
