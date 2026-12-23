@@ -299,6 +299,20 @@
       .then(function () { sayHello(); return showNetwork(); });
   }
 
+  /* ---------- size of the translated blocks ---------- */
+  /* The emulator turns the machine code that runs often into WebAssembly, by default up to three pages of
+     memory in one block. Chrome and Edge run a new block slowly until they have optimized it, and a big
+     block takes them long. With one page for a block, new work in the machine got going sooner there, and
+     nothing was slower in Firefox or WebKit (measured on the 32-bit Kali machine of cyber-labs, the same
+     emulator, and on the first page of the shop). ?blocks=3 in the address gives the old size, for a
+     comparison. */
+  function smallBlocks() {
+    try {
+      var pages = Number((/[?&]blocks=(\d+)/.exec(location.search) || [])[1]) || 1;
+      emulator.v86.cpu.wm.exports.set_jit_config(1, pages);
+    } catch (e) { /* an emulator without this setting stays as it is */ }
+  }
+
   /* ---------- start ---------- */
   function start() {
     emulator = new V86({
@@ -349,7 +363,7 @@
     } catch (e) { /* no channel, so no lab network: nothing to wake for */ }
     emulator.add_listener("net0-send", function (frame) { if (frame && frame.length >= 14 && !(frame[0] & 1)) touch(); });
     emulator.add_listener("emulator-started", function () {
-      if (!begun) { begun = true; afterStart(); }
+      if (!begun) { begun = true; smallBlocks(); afterStart(); }
     });
   }
 

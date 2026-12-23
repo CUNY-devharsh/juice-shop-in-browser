@@ -8,7 +8,7 @@ It is a target for the lab machines of [cyber-labs](https://github.com/CUNY-devh
 
 - The shop is Juice Shop 19.2.1 on Node.js 20, on a small 32-bit Debian 12. An emulator runs that machine inside the page.
 - Node.js runs the shop without its just-in-time compiler (`--jitless`). Inside the emulator that is three to four times faster than with it, and it needs less memory. `machine/rootfs/etc/systemd/system/juice-shop.service` has the numbers.
-- The shop does less work per request than the original (see below). In the lab browser its first page shows the products after about 15 seconds on a two-core test computer; before these changes it was more than 50.
+- The shop does less work per request than the original (see below). In the lab browser its first page shows the products after about 9 seconds in Chrome on a two-core test computer, and after 6 to 7 seconds in Firefox and WebKit; before the changes it was more than 50.
 - The page starts the machine from a saved moment, so the shop is running a few seconds after the download ends. The download is about 50 MB, and the files of the machine come one by one as it reads them.
 - Every lab machine in the browser gets a number. Machine N has the address `10.0.0.N`. The shop listens on port 3000 of that address.
 - Nothing is kept. Each time the page loads, the shop is back at its saved moment.
@@ -71,7 +71,11 @@ On December 23, 2026 (UTC), the first published build (image `b3dfe0e16245d576`,
 | Before the changes in `machine/patches/lab-speed.js`, on a local build | The products were listed after 47 to 58 seconds. With the changes: 15 seconds in four runs |
 | Processor use of the idle tab, on a local build | 41 % of one core with the machine awake, 11 % at rest |
 | Memory of the tab, on a local build | 730 to 790 MB more than an empty browser |
-| Edge, Firefox, Safari | Not tested |
+| `tools/test/site.test.mjs` against the published site in Edge 159, Firefox and WebKit (the engine of Safari, in its build for Linux) | 20 of 20 in each. The products were listed after 19 seconds in Edge, 6 seconds in Firefox and 7 seconds in WebKit |
+| With one page for a translated block (`smallBlocks()` in `docs/vm.js`, changed after the first build), on a local copy of the site in Chrome 159 | 20 of 20, twice. The page of the shop was there after 5 seconds and the products after 8 and 9 seconds, where they had needed 15 to 17 |
+| Safari itself on a Mac or a phone | Not tested |
+
+Why Chrome and Edge were slower than Firefox and WebKit: the emulator translates the machine's code into WebAssembly, by default three pages of memory in one block, and Chrome and Edge run a new block slowly until they have optimized it. The page now asks the emulator for one page in a block. `?blocks=3` at the end of the address gives the old size.
 
 The shop is slower than a real web site. Node.js runs without its compiler in this machine (`--jitless`), because the emulator runs the compiled code of Node.js much slower than its interpreter. A first page needs about 45 requests, each over a connection of its own.
 
