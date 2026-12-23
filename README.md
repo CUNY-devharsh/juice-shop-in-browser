@@ -61,7 +61,19 @@ node tools/test/site.test.mjs /tmp/site
 
 ## What was tested
 
-Nothing is recorded here yet. The results of the first published build go here.
+On December 23, 2026 (UTC), the first published build (image `b3dfe0e16245d576`, Juice Shop 19.2.1, Node.js 20.20.2, saved moment 50.7 MB packed).
+
+| Check | Result |
+| --- | --- |
+| The workflow on GitHub: build, `tools/test/site.test.mjs` in Chrome on the runner, publish | Passed at the first run, in 10 minutes 28 seconds |
+| `tools/test/site.test.mjs` against the published site, in Chrome 159 on a Linux test computer with two cores | 20 of 20. The machine ran 4 seconds after the page opened and was on the network after 14 seconds. In the lab browser the page of the shop was there after 11 seconds and its products after 16 seconds |
+| Rest and wake on the published site | 6 of 6: the machine rested, the page said so, a request of the lab browser to the resting machine was answered in 0.3 seconds, and the machine rested again afterwards |
+| Before the changes in `machine/patches/lab-speed.js`, on a local build | The products were listed after 47 to 58 seconds. With the changes: 15 seconds in four runs |
+| Processor use of the idle tab, on a local build | 41 % of one core with the machine awake, 11 % at rest |
+| Memory of the tab, on a local build | 730 to 790 MB more than an empty browser |
+| Edge, Firefox, Safari | Not tested |
+
+The shop is slower than a real web site. Node.js runs without its compiler in this machine (`--jitless`), because the emulator runs the compiled code of Node.js much slower than its interpreter. A first page needs about 45 requests, each over a connection of its own.
 
 ## Files
 
